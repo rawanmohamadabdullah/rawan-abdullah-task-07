@@ -165,7 +165,6 @@ Stores each booking and its lifecycle.
 | `created_by` | Foreign key to `users.id`; identifies the patient, receptionist, or manager who created it |
 | `cancelled_at` | Nullable cancellation timestamp |
 | `cancelled_by` | Nullable foreign key to `users.id` |
-| `cancellation_reason` | Optional reason, if required |
 | `created_at`, `updated_at` | Timestamps |
 
 #### 3.1.7 Medical Records
@@ -195,13 +194,6 @@ Typical package tables include:
 - `model_has_permissions`
 - `role_has_permissions`
 
-**Notes**
-- Seed all permissions required by the system.
-- Seed the four initial roles: manager, receptionist, doctor, and patient.
-- Assign permissions to these roles through seeders.
-- The manager may create additional roles and assign or remove permissions dynamically.
-- Protect the primary manager account/role from deletion or modification as required by the brief.
-- Route protection must use permissions. Policies must enforce resource ownership and contextual restrictions.
 
 ### 3.2 Relationships and Cardinality
 

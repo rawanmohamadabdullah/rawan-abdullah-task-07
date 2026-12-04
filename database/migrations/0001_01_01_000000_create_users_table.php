@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -17,6 +14,13 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            // Required for patients, optional for staff.
+            $table->string('phone')->nullable()->unique();
+            $table->boolean('is_active')->default(true);
+            // Patient self-booking is blocked until this time (after repeated no-shows).
+            $table->dateTime('booking_restricted_until')->nullable();
+            // No-shows before this time are ignored when counting (set when a restriction starts or is removed).
+            $table->dateTime('restriction_reset_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -37,9 +41,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('users');

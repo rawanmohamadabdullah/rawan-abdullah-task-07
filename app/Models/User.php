@@ -5,11 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
+use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
-    use HasFactory, Notifiable;
-    
+    use HasFactory, HasRoles, Notifiable;
+
+
+    protected $guard_name = 'api';
+
     protected $fillable = [
         'name',
         'email',
@@ -35,11 +40,26 @@ class User extends Authenticatable
             'restriction_reset_at' => 'datetime',
         ];
     }
+
+
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+
+    public function getJWTCustomClaims()
+    {
+        return [];
+    }
+
+
     public function doctorProfile()
     {
         return $this->hasOne(DoctorProfile::class);
     }
 
+ 
     public function appointments()
     {
         return $this->hasMany(Appointment::class, 'patient_id');

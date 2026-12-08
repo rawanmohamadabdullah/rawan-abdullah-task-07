@@ -18,9 +18,7 @@ class AuthController extends Controller
     public function register(RegisterRequest $request)
     {
         $validated=$request->validated();
-        $user = User::create([
-            $validated
-        ]);
+        $user = User::create($validated);
 
         $user->assignRole('patient');
 
@@ -68,7 +66,7 @@ class AuthController extends Controller
         return $this->success((new UserResource($user))->resolve(), 'Current user data.');
     }
 
-    
+
     private function tokenData(string $token, User $user): array
     {
         return [

@@ -67,7 +67,7 @@ class DoctorController extends Controller
         // One transaction: if something fails, no half-created doctor stays in the database.
         $doctor = DB::transaction(function () use ($request) {
             $validated=$request->validated();
-            $user = User::create([$validated]);
+            $user = User::create($validated);
 
             $user->assignRole('doctor');
 

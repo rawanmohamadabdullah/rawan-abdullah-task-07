@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePatientRequest;
 use App\Http\Resources\PatientResource;
 use App\Models\User;
 use App\Traits\ApiResponse;
@@ -35,6 +36,18 @@ class PatientController extends Controller
             PatientResource::collection($patients->getCollection())->resolve(),
             'Patients list.'
         );
+    }
+
+    // Reception registers a new patient (a patient who has no account)
+
+    public function store(StorePatientRequest $request)
+    {
+        $validated = $request->validated();
+        $patient = User::create($validated);
+
+        $patient->assignRole('patient');
+
+        return $this->success((new PatientResource($patient))->resolve(), 'Patient registered successfully.', 201);
     }
 
     //The manager removes the booking restriction of a patient.

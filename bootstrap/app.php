@@ -67,4 +67,4 @@ return Application::configure(basePath: dirname(__DIR__))
             'errors' => null,
         ], 500);
     });
-});
+})->create();

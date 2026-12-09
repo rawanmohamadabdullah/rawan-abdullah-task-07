@@ -1,13 +1,20 @@
 <?php
 
+use App\Http\Controllers\Api\AppointmentController;
+use App\Http\Controllers\Api\AppointmentStatusController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DoctorAppointmentController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\DoctorScheduleController;
 use App\Http\Controllers\Api\DoctorSpecialtyController;
+use App\Http\Controllers\Api\MedicalRecordController;
+use App\Http\Controllers\Api\MyAppointmentController;
+use App\Http\Controllers\Api\MyMedicalRecordController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PermissionController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\RolePermissionController;
+use App\Http\Controllers\Api\SlotController;
 use App\Http\Controllers\Api\SpecialtyController;
 use App\Http\Controllers\Api\UserRoleController;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -61,4 +68,31 @@ Route::middleware(['auth:api', EnsureUserIsActive::class])->group(function () {
     // Patients
     Route::get('patients', [PatientController::class, 'index'])->middleware('can:patients.view');
     Route::delete('patients/{patient}/restriction', [PatientController::class, 'removeRestriction'])->middleware('can:patients.remove-restriction');
+
+    // Register a new patient (reception)
+    Route::post('patients', [PatientController::class, 'store'])->middleware('can:patients.register');
+
+    // Available slots of a doctor
+    Route::get('doctors/{doctor}/slots', [SlotController::class, 'index'])->middleware('can:slots.view');
+
+    // The patient: his own appointments
+    Route::get('my/appointments', [MyAppointmentController::class, 'index'])->middleware('can:appointments.view-own');
+    Route::post('my/appointments', [MyAppointmentController::class, 'store'])->middleware('can:appointments.create-own');
+    Route::post('my/appointments/{appointment}/cancel', [MyAppointmentController::class, 'cancel'])->middleware('can:appointments.cancel-own');
+    Route::get('my/appointments/{appointment}/medical-record', [MyMedicalRecordController::class, 'show'])->middleware('can:medical-records.view-own');
+
+    // Reception and manager: all appointments
+    Route::get('appointments', [AppointmentController::class, 'index'])->middleware('can:appointments.view-any');
+    Route::post('appointments', [AppointmentController::class, 'store'])->middleware('can:appointments.create-any');
+    Route::post('appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->middleware('can:appointments.cancel-any');
+    Route::post('appointments/{appointment}/confirm', [AppointmentStatusController::class, 'confirm'])->middleware('can:appointments.confirm');
+    Route::post('appointments/{appointment}/arrive', [AppointmentStatusController::class, 'arrive'])->middleware('can:appointments.mark-arrived');
+    Route::post('appointments/{appointment}/no-show', [AppointmentStatusController::class, 'noShow'])->middleware('can:appointments.mark-no-show');
+
+    // The doctor: his schedule, the medical record and the completion of the appointment
+    Route::get('doctor/appointments', [DoctorAppointmentController::class, 'index'])->middleware('can:appointments.view-doctor-schedule');
+    Route::post('appointments/{appointment}/complete', [AppointmentStatusController::class, 'complete'])->middleware('can:appointments.complete');
+    Route::get('appointments/{appointment}/medical-record', [MedicalRecordController::class, 'show'])->middleware('can:medical-records.manage-assigned');
+    Route::post('appointments/{appointment}/medical-record', [MedicalRecordController::class, 'store'])->middleware('can:medical-records.manage-assigned');
+    Route::put('appointments/{appointment}/medical-record', [MedicalRecordController::class, 'update'])->middleware('can:medical-records.manage-assigned');
 });

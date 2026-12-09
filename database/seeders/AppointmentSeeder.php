@@ -69,7 +69,37 @@ class AppointmentSeeder extends Seeder
             ]
         );
 
-        // 3) a future confirmed appointment: use it to test the cancel
+        // 3) two more old confirmed appointments for patient 2: use them to test no-show.
+        // After the second no-show the patient is restricted automatically.
+        Appointment::firstOrCreate(
+            [
+                'patient_id' => $patient2->id,
+                'doctor_profile_id' => $doctor1->id,
+                'start_at' => $lastSunday->copy()->setTime(11, 0),
+            ],
+            [
+                'specialty_id' => $specialties['Cosmetic Dentistry'],
+                'end_at' => $lastSunday->copy()->setTime(11, 30),
+                'status' => AppointmentStatus::Confirmed,
+                'created_by' => $patient2->id,
+            ]
+        );
+
+        Appointment::firstOrCreate(
+            [
+                'patient_id' => $patient2->id,
+                'doctor_profile_id' => $doctor1->id,
+                'start_at' => $lastTuesday->copy()->setTime(11, 0),
+            ],
+            [
+                'specialty_id' => $specialties['Orthodontics'],
+                'end_at' => $lastTuesday->copy()->setTime(11, 30),
+                'status' => AppointmentStatus::Confirmed,
+                'created_by' => $patient2->id,
+            ]
+        );
+
+        // 4) a future confirmed appointment: use it to test the cancel
         Appointment::firstOrCreate(
             [
                 'patient_id' => $patient1->id,
@@ -84,7 +114,7 @@ class AppointmentSeeder extends Seeder
             ]
         );
 
-        // 4) a future pending appointment: use it to test the confirm
+        // 5) a future pending appointment: use it to test the confirm
         Appointment::firstOrCreate(
             [
                 'patient_id' => $patient2->id,
